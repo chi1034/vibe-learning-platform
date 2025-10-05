@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeLearn | Mini E-Learning Platform</title>
+    <style>
+        /* CSS: Clean, modern, and simple styling */
+        :root {
+            --primary-color: #3b82f6; /* Tailwind Blue-500 */
+            --secondary-color: #6b7280; /* Tailwind Gray-500 */
+            --background-color: #f9fafb; /* Tailwind Gray-50 */
+            --card-background: #ffffff;
+            --success-color: #10b981; /* Tailwind Emerald-500 */
+        }
+
+        body {
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 24px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+
+        h2 {
+            color: #1f2937;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 8px;
+            margin-bottom: 24px;
+        }
+
+        /* Course List Layout */
+        .course-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .course-card {
+            background-color: var(--card-background);
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        /* Hover Effect */
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .course-card-content {
+            padding: 20px;
+        }
+
+        .course-card h3 {
+            margin-top: 8px;
+            color: var(--primary-color);
+            font-size: 1.25rem;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.in-progress {
+            background-color: #fef3c7; /* Tailwind Amber-100 */
+            color: #d97706; /* Tailwind Amber-700 */
+        }
+
+        .status-badge.completed {
+            background-color: #d1fae5; /* Tailwind Emerald-100 */
+            color: var(--success-color);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .close-btn {
+            color: var(--secondary-color);
+            float: right;
+            font-size: 32px;
+            font-weight: 300;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        .lesson-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 16px;
+        }
+
+        .lesson-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+            color: #374151;
+        }
+
+        /* Complete Button */
+        .complete-btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s, opacity 0.2s;
+            width: 100%;
+        }
+
+        .complete-btn:hover:not(:disabled) {
+            background-color: #059669; /* Darker Emerald */
+        }
+        
+        .complete-btn:disabled {
+            background-color: var(--secondary-color);
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>VibeLearn</h1>
+        <p>Your Mini E-Learning Platform</p>
+    </header>
+
+    <div class="container">
+        <h2>Available Courses</h2>
+        <div id="course-list-container" class="course-list">
+            </div>
+    </div>
+
+    <div id="course-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div id="modal-details" class="modal-details">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // JAVASCRIPT: Course Data and Logic
+        
+        // Course Data
+        let courses = [
+            {
+                id: 1,
+                title: "VibeCoding Quickstart",
+                description: "Master the art of prompt engineering to generate production-ready React code instantly.",
+                lessons: ["Intro to AI-Assisted Dev", "The Art of the Prompt", "Debugging AI Output"],
+                completed: false,
+                duration: "2 Hours"
+            },
+            {
+                id: 2,
+                title: "Responsive Design with Tailwind",
+                description: "A practical course on leveraging utility-first CSS for fast, mobile-friendly UIs.",
+                lessons: ["Utility Classes Deep Dive", "Flexbox & Grid Layouts", "Dark Mode Implementation"],
+                completed: false,
+                duration: "3 Hours"
+            },
+            {
+                id: 3,
+                title: "Prototyping a RESTful API",
+                description: "Learn to mock a simple backend and connect it to your AI-generated front-end code.",
+                lessons: ["Express/Node.js Basics", "JSON Data Modeling", "Fetching & Posting Data"],
+                completed: true, // Pre-completed course example
+                duration: "5 Hours"
+            }
+        ];
+
+        const courseListContainer = document.getElementById('course-list-container');
+        const courseModal = document.getElementById('course-modal');
+        const modalDetails = document.getElementById('modal-details');
+        const closeBtn = document.querySelector('.close-btn');
+
+        /**
+         * Renders the list of course cards on the main page.
+         */
+        function renderCourseList() {
+            courseListContainer.innerHTML = ''; 
+
+            courses.forEach(course => {
+                const card = document.createElement('div');
+                card.classList.add('course-card');
+                card.setAttribute('data-course-id', course.id);
+
+                const statusClass = course.completed ? 'completed' : 'in-progress';
+                const statusText = course.completed ? 'Completed 🎉' : 'In Progress ⏳';
+
+                card.innerHTML = `
+                    <div class="course-card-content">
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                        <h3>${course.title}</h3>
+                        <p>${course.description.substring(0, 90)}${course.description.length > 90 ? '...' : ''}</p>
+                        <small>Time: ${course.duration}</small>
+                    </div>
+                `;
+
+                // Event listener to view course details
+                card.addEventListener('click', () => showCourseDetails(course.id));
+                courseListContainer.appendChild(card);
+            });
+        }
+
+        /**
+         * Shows the modal with detailed information for a specific course.
+         */
+        function showCourseDetails(id) {
+            const course = courses.find(c => c.id === id);
+            if (!course) return;
+
+            // Generate HTML for the lessons list
+            const lessonsHtml = course.lessons.map(lesson => `<li><span style="color:${course.completed ? 'var(--success-color)' : 'var(--primary-color)'};">&#9632;</span> ${lesson}</li>`).join('');
+
+            modalDetails.innerHTML = `
+                <h2>${course.title}</h2>
+                <p><strong>Description:</strong> ${course.description}</p>
+                <p><strong>Duration:</strong> ${course.duration}</p>
+                <h3>Lessons:</h3>
+                <ul class="lesson-list">${lessonsHtml}</ul>
+                <button class="complete-btn" data-course-id="${course.id}" ${course.completed ? 'disabled' : ''}>
+                    ${course.completed ? 'Course Completed!' : 'Mark as Completed'}
+                </button>
+            `;
+
+            // Attach event listener to the dynamically created button
+            const completeBtn = modalDetails.querySelector('.complete-btn');
+            completeBtn.addEventListener('click', handleCompleteCourse);
+
+            courseModal.style.display = 'block';
+        }
+
+        /**
+         * Updates the course status to 'completed' and refreshes the UI.
+         */
+        function handleCompleteCourse(event) {
+            const courseId = parseInt(event.target.getAttribute('data-course-id'));
+            const courseIndex = courses.findIndex(c => c.id === courseId);
+
+            if (courseIndex !== -1 && !courses[courseIndex].completed) {
+                // Mark course as completed
+                courses[courseIndex].completed = true;
+                
+                // Update button state immediately
+                event.target.textContent = 'Course Completed!';
+                event.target.disabled = true;
+
+                // Re-render the list to update the card on the main page
+                renderCourseList();
+
+                // Close the modal for a clean interaction
+                setTimeout(() => courseModal.style.display = 'none', 500);
+            }
+        }
+
+        // Event listener to close the modal using the 'X' button
+        closeBtn.addEventListener('click', () => {
+            courseModal.style.display = 'none';
+        });
+
+        // Event listener to close the modal when clicking outside of it
+        window.addEventListener('click', (event) => {
+            if (event.target === courseModal) {
+                courseModal.style.display = 'none';
+            }
+        });
+
+        // Initial render on page load
+        document.addEventListener('DOMContentLoaded', renderCourseList);
+
+    </script>
+</body>
+</html>
